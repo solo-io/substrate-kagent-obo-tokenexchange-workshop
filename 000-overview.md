@@ -15,6 +15,8 @@ Two shortcuts do not answer both:
 
 OBO token exchange gives the destination a third token. It names the user as the subject and the agent as the actor, and it is valid for one destination only.
 
+[013](013-before-and-after.md) runs all three against the same server and compares the results. [014](014-authorize-on-identity.md) then uses the identity to allow or refuse a call.
+
 ## The Three Tokens
 
 The exchange follows [RFC 8693](https://datatracker.ietf.org/doc/html/rfc8693).

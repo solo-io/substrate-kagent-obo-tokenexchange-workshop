@@ -25,8 +25,10 @@ The shortest path to one on-behalf-of (OBO) call that you can follow end to end 
 
 ## Optional Stops
 
-Both run from the same CLI login, after step 7:
+All run from the same CLI login, after step 7. For the full story, do 013 and 014 in that order:
 
+- [013 - Before and After](../013-before-and-after.md) - why not a shared key or the user's own token: one server, three credentials, compared
+- [014 - Authorize on the Exchanged Token](../014-authorize-on-identity.md) - the same agent gives two users different access
 - [020 - Model On-Behalf-Of](../020-model-obo.md) - the agent's LLM calls carry the user
 - [030 - Egress Policy On-Behalf-Of](../030-egress-policy-obo.md) - an HTTP API the agent calls from its shell sees the user
 

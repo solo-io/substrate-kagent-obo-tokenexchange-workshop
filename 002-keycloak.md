@@ -13,7 +13,7 @@ kagent never issues the first token. It only checks it.
 ## Lab Objectives
 
 - Run Keycloak in the cluster with a `kagent` realm
-- Create two users, `alice` and `bob`, so that later labs can show two different identities
+- Create two users, `alice` and `bob`, in different groups, so that later labs can show two different identities
 - Create the three clients kagent needs: one for the controller, one for the UI, and one for the CLI
 - Get a token and read its claims
 
@@ -53,7 +53,9 @@ cat > kagent-realm.json.tmpl <<'EOF'
   "enabled": true,
   "accessTokenLifespan": 1800,
   "groups": [
-    { "name": "kagent-users" }
+    { "name": "kagent-users" },
+    { "name": "finance" },
+    { "name": "engineering" }
   ],
   "users": [
     {
@@ -66,7 +68,7 @@ cat > kagent-realm.json.tmpl <<'EOF'
       "credentials": [
         { "type": "password", "value": "${ALICE_PASSWORD}", "temporary": false }
       ],
-      "groups": ["/kagent-users"]
+      "groups": ["/kagent-users", "/finance"]
     },
     {
       "username": "bob",
@@ -78,7 +80,7 @@ cat > kagent-realm.json.tmpl <<'EOF'
       "credentials": [
         { "type": "password", "value": "${BOB_PASSWORD}", "temporary": false }
       ],
-      "groups": ["/kagent-users"]
+      "groups": ["/kagent-users", "/engineering"]
     }
   ],
   "clients": [
@@ -177,7 +179,7 @@ What the realm sets up:
 | `kagent-cli` | Public | `kagent auth login` | Device authorization |
 
 - `kagent-ui` and `kagent-cli` tokens carry the audience `kagent-enterprise-api`. kagent accepts only tokens with that audience by default.
-- Both also carry a `Groups` claim, the claim name kagent reads groups from by default.
+- Both also carry a `Groups` claim, the claim name kagent reads groups from by default. `alice` is in `finance` and `bob` is in `engineering`.
 - Access tokens last 30 minutes.
 
 > **Do not replace the clients' default scopes.** Keycloak puts `sub` in its built-in `basic` scope and `preferred_username` in `profile`. A client that lists its own `defaultClientScopes` without them gets tokens with no `sub`, and kagent API calls then fail with `Failed to read the Agent authorization scope`. The mappers above sit on the clients instead, which keeps the built-in scopes.
@@ -330,7 +332,7 @@ Expected:
   "sub": "<a UUID>",
   "aud": "kagent-enterprise-api",
   "azp": "kagent-ui",
-  "Groups": ["kagent-users"],
+  "Groups": ["finance", "kagent-users"],
   "preferred_username": "alice"
 }
 ```
@@ -338,10 +340,10 @@ Expected:
 Run it again for `bob`:
 
 ```bash
-kc_token bob "$BOB_PASSWORD" | jwt_claims | jq '{sub, preferred_username}'
+kc_token bob "$BOB_PASSWORD" | jwt_claims | jq '{sub, Groups, preferred_username}'
 ```
 
-The two `sub` values differ. `sub` is how kagent, the token exchange service, and every destination in this workshop tell the two users apart.
+The two `sub` values differ. `sub` is how kagent, the token exchange service, and every destination in this workshop tell the two users apart. bob's `Groups` are `engineering` and `kagent-users`. [014](014-authorize-on-identity.md) uses that difference.
 
 > **Never paste a token into a website to decode it.** `jwt_claims` decodes it locally.
 
@@ -360,7 +362,7 @@ The two `sub` values differ. `sub` is how kagent, the token exchange service, an
 | Component | Where | Role |
 |---|---|---|
 | Keycloak `26.8.1` | `keycloak` namespace | Issuer `http://keycloak.keycloak.svc.cluster.local:8180/realms/kagent` |
-| Users `alice` and `bob` | realm `kagent` | Two identities, both in group `kagent-users` |
+| Users `alice` and `bob` | realm `kagent` | Two identities, both in group `kagent-users`. `alice` is also in `finance`, and `bob` in `engineering`. |
 | Clients `kagent-backend`, `kagent-ui`, `kagent-cli` | realm `kagent` | Controller, UI, and CLI sign-in |
 | `/etc/hosts` line and port-forward on `8180` | your laptop | The issuer URL works from the browser and the CLI |
 | `kc_token`, `jwt_claims` | this terminal | Token helpers |

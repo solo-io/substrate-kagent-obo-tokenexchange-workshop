@@ -6,7 +6,8 @@ The workshop is built around three ideas:
 
 1. **Four setup labs, once.** [001](001-kind-cluster.md) → [004](004-enterprise-agentgateway-sts.md) create the cluster, Keycloak, Substrate and kagent, and Enterprise agentgateway with its token exchange service.
 2. **One agent, two walkthroughs.** [010](010-mcp-server-obo.md) creates an agent with an OBO MCP server. [011](011-cli-walkthrough.md) calls it from the CLI, and [012](012-ui-walkthrough.md) calls it from the UI. Neither walkthrough needs the other.
-3. **Independent extension labs.** [020](020-model-obo.md) and [030](030-egress-policy-obo.md) each create their own agent and have their own `## Cleanup`.
+3. **The before and the after.** [013](013-before-and-after.md) calls one server with a shared key, with the user's own token, and with OBO, and compares what the server learns. [014](014-authorize-on-identity.md) then makes a decision with the identity: two users, one agent, different access.
+4. **Independent extension labs.** [020](020-model-obo.md) and [030](030-egress-policy-obo.md) each create their own agent and have their own `## Cleanup`. So do 013 and 014.
 
 Every Helm value, manifest, and command is inline in the lab that uses it. [000](000-overview.md) says what the exchange is for and has no commands.
 
@@ -89,6 +90,8 @@ Start at [001](001-kind-cluster.md). It creates `work/`, where every lab runs.
 - [010 - MCP Server On-Behalf-Of](010-mcp-server-obo.md) - `EnterpriseRemoteMCPServer` with `onBehalfOf`, and the agent that uses it
 - [011 - CLI Walkthrough](011-cli-walkthrough.md) - `kagent auth login`, call the agent, follow the request through three logs, repeat as a second user
 - [012 - UI Walkthrough](012-ui-walkthrough.md) - sign in to the UI through Keycloak, chat with the agent, repeat as a second user
+- [013 - Before and After](013-before-and-after.md) - the same call with a shared key, with the user's own token, and with OBO: what the server learns each time
+- [014 - Authorize on the Exchanged Token](014-authorize-on-identity.md) - a gateway policy on the user's groups: `alice` gets a tool, `bob` does not
 - [020 - Model On-Behalf-Of](020-model-obo.md) - `EnterpriseModelConfig` with `onBehalfOf`: every LLM request names its user, with tokens and cost
 - [030 - Egress Policy On-Behalf-Of](030-egress-policy-obo.md) - `EnterpriseEgressPolicy` with `onBehalfOf`: an HTTP API called from the agent's shell sees the user
 
@@ -96,7 +99,7 @@ Start at [001](001-kind-cluster.md). It creates `work/`, where every lab runs.
 
 ## Cleanup
 
-- [099 - Cleanup](099-cleanup.md) - delete the cluster, or remove the workshop from it (010, 020, and 030 have their own cleanups too)
+- [099 - Cleanup](099-cleanup.md) - delete the cluster, or remove the workshop from it (010, 013, 014, 020, and 030 have their own cleanups too)
 
 ---
 
@@ -111,7 +114,9 @@ Curated paths through subsets of the labs. See [`tracks/`](tracks/):
 
 ## Use Cases
 
+- Answer "why not a shared key, or the user's own token?" with a side-by-side result
 - Show an MCP server, a model gateway, or an API which person an agent is acting for
+- Allow or refuse a tool by the user's groups, at a gateway, with no change to the agent
 - Keep a user's token out of the agent
 - Attribute LLM tokens and cost to a user, not to a shared API key
 - Give a destination a token that is valid for it alone
@@ -146,12 +151,14 @@ substrate-kagent-obo-tokenexchange-workshop/
 ├── 010-mcp-server-obo.md               # EnterpriseRemoteMCPServer + agent
 ├── 011-cli-walkthrough.md              # kagent auth login, invoke, logs
 ├── 012-ui-walkthrough.md               # browser sign-in, chat
+├── 013-before-and-after.md             # shared key vs user's token vs OBO
+├── 014-authorize-on-identity.md        # tool access by the user's groups
 ├── 020-model-obo.md                    # EnterpriseModelConfig
 ├── 030-egress-policy-obo.md            # EnterpriseEgressPolicy
 ├── 099-cleanup.md                      # teardown
 ├── assets/
-│   ├── whoami/server.py                # MCP tool and HTTP endpoint that report the caller
-│   └── images/                         # UI screenshots for 012
+│   ├── whoami/server.py                # MCP tools and HTTP endpoint that report the caller
+│   └── images/                         # UI screenshots for 012 and 014
 ├── tracks/
 │   ├── cli-track.md
 │   └── ui-track.md

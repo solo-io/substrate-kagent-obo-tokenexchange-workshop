@@ -5,6 +5,9 @@ It serves the same answer two ways:
 - the MCP tool ``whoami`` at ``/mcp`` (Streamable HTTP)
 - ``GET /whoami`` as plain JSON
 
+A second MCP tool, ``payroll_summary``, returns fixed sample data. The
+authorization lab uses it as a tool that only some users may call.
+
 The server decodes the bearer token without checking its signature. That is
 safe only behind a gateway that has already validated the token, which is how
 the workshop deploys it. Do not expose this server directly.
@@ -22,6 +25,9 @@ from starlette.requests import Request
 from starlette.responses import JSONResponse
 
 BEARER_PREFIX = "bearer "
+
+# Sample data for the payroll_summary tool. It is not real.
+PAYROLL_SUMMARY = {"period": "2026-11", "employees_paid": 42, "total_gross_usd": 381200}
 
 server = MCPServer("whoami")
 
@@ -52,7 +58,15 @@ def describe_caller(authorization: str | None) -> dict[str, Any]:
     try:
         claims = decode_claims(authorization)
     except MalformedTokenError as error:
-        return {"authenticated": False, "reason": str(error)}
+        # The same keys as an identified caller, so that a reader can compare the two.
+        return {
+            "authenticated": False,
+            "reason": str(error),
+            "user": None,
+            "acting_agent": None,
+            "token_issuer": None,
+            "token_audience": None,
+        }
     actor = claims.get("act") if isinstance(claims.get("act"), dict) else {}
     expires = claims.get("exp")
     return {
@@ -75,6 +89,17 @@ def describe_caller(authorization: str | None) -> dict[str, Any]:
 def whoami(ctx: Context) -> dict[str, Any]:
     """Report which user this request is made on behalf of, and which agent is making it."""
     return describe_caller(ctx.headers.get("authorization"))
+
+
+@server.tool()
+def payroll_summary(ctx: Context) -> dict[str, Any]:
+    """Return the payroll summary for the last closed period.
+
+    The data is fixed sample data. This server does not decide who may call the
+    tool: the gateway in front of it does, from the caller's token.
+    """
+    caller = describe_caller(ctx.headers.get("authorization"))
+    return {"requested_by": caller["user"], **PAYROLL_SUMMARY}
 
 
 @server.custom_route("/whoami", methods=["GET"])

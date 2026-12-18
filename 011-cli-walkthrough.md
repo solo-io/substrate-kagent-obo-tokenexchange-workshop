@@ -61,7 +61,7 @@ Source:   <OS keychain, or a file>
 Issuer:   http://keycloak.keycloak.svc.cluster.local:8180/realms/kagent
 Subject:  ab8178aa-a5ab-4f5f-b5a0-2fd3a2f96519
 User:     alice
-Groups:   [kagent-users]
+Groups:   [finance kagent-users]
 Expires:  2026-12-18T12:56:10-05:00 (valid)
 ```
 
@@ -271,5 +271,7 @@ Stop the port-forward from step 1 when you are done with the CLI.
 ## Next
 
 - [012 - UI Walkthrough](012-ui-walkthrough.md) - the same flow in the browser
+- [013 - Before and After](013-before-and-after.md) - why not a shared key or the user's own token
+- [014 - Authorize on the Exchanged Token](014-authorize-on-identity.md)
 - [020 - Model On-Behalf-Of](020-model-obo.md)
 - [030 - Egress Policy On-Behalf-Of](030-egress-policy-obo.md)

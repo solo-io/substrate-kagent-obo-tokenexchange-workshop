@@ -27,8 +27,10 @@ The setup labs still run in a terminal. The walkthrough itself is in the browser
 
 ## Optional Stops
 
-Both can be called from the UI, after step 7. Their setup steps use `kubectl`:
+All can be called from the UI, after step 7. Their setup steps use `kubectl`, and 013 and 014 show their commands with the CLI:
 
+- [013 - Before and After](../013-before-and-after.md) - why not a shared key or the user's own token: one server, three credentials, compared
+- [014 - Authorize on the Exchanged Token](../014-authorize-on-identity.md) - the same agent gives two users different access
 - [020 - Model On-Behalf-Of](../020-model-obo.md) - the agent's LLM calls carry the user
 - [030 - Egress Policy On-Behalf-Of](../030-egress-policy-obo.md) - an HTTP API the agent calls from its shell sees the user
 

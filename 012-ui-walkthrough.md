@@ -171,5 +171,6 @@ Sign out in the UI and stop the port-forward from step 1. The agent stays for th
 ## Next
 
 - [011 - CLI Walkthrough](011-cli-walkthrough.md) - the same flow from the terminal
+- [013 - Before and After](013-before-and-after.md) - why not a shared key or the user's own token
 - [020 - Model On-Behalf-Of](020-model-obo.md)
 - [030 - Egress Policy On-Behalf-Of](030-egress-policy-obo.md)

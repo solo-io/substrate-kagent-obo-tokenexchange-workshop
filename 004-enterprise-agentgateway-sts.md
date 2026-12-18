@@ -73,7 +73,7 @@ tokenExchange:
   issuer: http://enterprise-agentgateway.agentgateway-system.svc.cluster.local:7777
   tokenExpiration: 5m
   skipMayActClaimValidation: true
-  allowedSubjectClaims: [preferred_username, email]
+  allowedSubjectClaims: [preferred_username, email, Groups]
   subjectValidators:
     - validatorType: remote
       issuer: http://keycloak.keycloak.svc.cluster.local:8180/realms/kagent
@@ -114,7 +114,7 @@ EOF
 | `tokenExpiration` | The longest an OBO token lasts |
 | `subjectValidators` | Who may be the **subject**: a token signed by the Keycloak realm, with that realm as `iss` |
 | `actorValidators` | Who may be the **actor**: a token signed by Agent Substrate's issuer, `https://idp.ate-system.svc` |
-| `allowedSubjectClaims` | Copies `preferred_username` and `email` from the user's token into the OBO token, so a destination sees `alice` and not only a UUID |
+| `allowedSubjectClaims` | Copies `preferred_username`, `email`, and `Groups` from the user's token into the OBO token. A destination then sees `alice` and her groups, not only a UUID. |
 | `skipMayActClaimValidation` | See the note below |
 | `apiValidators` | Who may call the STS's own management API. The workshop does not use that API. |
 | `controller.extra*` | Mounts the CA bundle that the STS needs to fetch the actor keys over HTTPS from `idp.ate-system.svc` |
@@ -315,6 +315,8 @@ spec:
           expression: jwt.act.sub
         - name: jwt.iss
           expression: jwt.iss
+        - name: jwt.groups
+          expression: jwt.Groups
 EOF
 
 kubectl wait gateway/obo-gateway -n obo-demo --for=condition=Programmed --timeout=180s
@@ -329,7 +331,7 @@ What the policy sets:
 - **`issuer` and `jwks`** accept only tokens the STS signed. A Keycloak token fails here, even a valid one.
 - **`audiences`** is the gateway's own origin. The audience of an OBO token is the origin of the URL the agent calls, so this value must equal the scheme, host, and port of the URLs in the OBO labs.
 - **`preserveToken: true`** forwards the validated token to `whoami`, so it can report the claims.
-- **`accessLog.attributes`** adds the user, the acting agent, and the issuer to every request line.
+- **`accessLog.attributes`** adds the user, the user's groups, the acting agent, and the issuer to every request line.
 
 > **`gatewayClassName` is `enterprise-agentgateway`.** The Enterprise controller does not pick up a Gateway with class `agentgateway`.
 

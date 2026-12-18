@@ -9,7 +9,7 @@ There are two paths:
 
 Both end with [Clean Up Your Laptop](#clean-up-your-laptop).
 
-[010](010-mcp-server-obo.md), [020](020-model-obo.md), and [030](030-egress-policy-obo.md) each have their own Cleanup section, which removes only that lab's objects and keeps the baseline.
+[010](010-mcp-server-obo.md), [013](013-before-and-after.md), [014](014-authorize-on-identity.md), [020](020-model-obo.md), and [030](030-egress-policy-obo.md) each have their own Cleanup section, which removes only that lab's objects and keeps the baseline.
 
 ## Path A: Delete the Cluster
 
@@ -36,9 +36,10 @@ Expected: `kind-kagent-obo`.
 Delete these while the kagent controller still runs:
 
 ```bash
-kubectl delete agent obo-mcp obo-model obo-egress -n kagent --ignore-not-found
-kubectl delete agenttemplate obo-mcp obo-model obo-egress -n kagent --ignore-not-found
-kubectl delete enterpriseremotemcpserver whoami-obo -n kagent --ignore-not-found
+kubectl delete agent obo-mcp obo-model obo-egress obo-authz cmp-shared-key cmp-user-token cmp-obo -n kagent --ignore-not-found
+kubectl delete agenttemplate obo-mcp obo-model obo-egress obo-authz cmp-shared-key cmp-user-token cmp-obo -n kagent --ignore-not-found
+kubectl delete enterpriseremotemcpserver whoami-obo whoami-authz cmp-obo -n kagent --ignore-not-found
+kubectl delete remotemcpserver cmp-shared-key cmp-user-token -n kagent --ignore-not-found
 kubectl delete enterprisemodelconfig openai-obo -n kagent --ignore-not-found
 kubectl delete enterpriseegresspolicy whoami-api-obo -n kagent --ignore-not-found
 ```
@@ -48,10 +49,10 @@ kubectl delete enterpriseegresspolicy whoami-api-obo -n kagent --ignore-not-foun
 Delete the gateway objects while the agentgateway controller still runs, then the namespace:
 
 ```bash
-kubectl delete enterpriseagentgatewaypolicy require-obo-token -n obo-demo --ignore-not-found
-kubectl delete httproute whoami openai -n obo-demo --ignore-not-found
-kubectl delete agentgatewaybackend openai -n obo-demo --ignore-not-found
-kubectl delete gateway obo-gateway -n obo-demo --ignore-not-found
+kubectl delete enterpriseagentgatewaypolicy require-obo-token tools-by-group -n obo-demo --ignore-not-found
+kubectl delete httproute whoami openai whoami-authz compare -n obo-demo --ignore-not-found
+kubectl delete agentgatewaybackend openai whoami-mcp -n obo-demo --ignore-not-found
+kubectl delete gateway obo-gateway compare-gateway -n obo-demo --ignore-not-found
 kubectl delete namespace obo-demo --ignore-not-found
 ```
 
