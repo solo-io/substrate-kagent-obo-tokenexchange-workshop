@@ -1,0 +1,25 @@
+# Everything the labs generate: values files, the kagent CLI, the realm template,
+# and any kubeconfig. Nothing in here belongs in git.
+work/
+
+# Credential and environment files
+.env
+*.env
+kubeconfig
+*.kubeconfig
+
+# Editor / OS noise
+.DS_Store
+*.swp
+*.swo
+.idea/
+.vscode/
+
+# Helm temp
+*.tgz
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/

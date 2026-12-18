@@ -1,0 +1,46 @@
+# Track - On-Behalf-Of from the UI
+
+The path to one on-behalf-of (OBO) call that you can show in a browser: sign in to the kagent UI through Keycloak, chat with an agent, and read who the MCP server saw. Good for a demo to people who do not live in a terminal.
+
+The setup labs still run in a terminal. The walkthrough itself is in the browser.
+
+## Prerequisites
+
+- Docker with 8 GiB of memory, `kind`, `kubectl`, `helm` v3, `curl`, `jq`, `openssl`, `envsubst`, `shasum`
+- A Solo Enterprise for kagent license key and a Solo Enterprise for agentgateway license key
+- An OpenAI API key
+- A browser
+- `sudo`, for one `/etc/hosts` line
+
+## Order
+
+1. [000 - On-Behalf-Of in This Workshop](../000-overview.md) - read first, no commands
+2. [001 - Create the Kind Cluster](../001-kind-cluster.md)
+3. [002 - Deploy Keycloak](../002-keycloak.md)
+4. [003 - Install Substrate and kagent](../003-install-kagent-substrate.md)
+5. [004 - Install Enterprise agentgateway and the Token Exchange Service](../004-enterprise-agentgateway-sts.md)
+6. [010 - MCP Server On-Behalf-Of](../010-mcp-server-obo.md)
+7. [012 - UI Walkthrough](../012-ui-walkthrough.md)
+8. [099 - Cleanup](../099-cleanup.md)
+
+`kagent install` took about four minutes in the validated run. The first message to a new conversation can take up to a minute while the agent starts.
+
+## Optional Stops
+
+Both can be called from the UI, after step 7. Their setup steps use `kubectl`:
+
+- [020 - Model On-Behalf-Of](../020-model-obo.md) - the agent's LLM calls carry the user
+- [030 - Egress Policy On-Behalf-Of](../030-egress-policy-obo.md) - an HTTP API the agent calls from its shell sees the user
+
+## What You Will Have at the End
+
+Before cleanup:
+
+- A Kind cluster `kagent-obo` with Keycloak, Agent Substrate Enterprise, Solo Enterprise for kagent, and Solo Enterprise for agentgateway
+- A kagent UI that signs users in through Keycloak
+- An agent, `obo-mcp`, that answers "who am I?" with the signed-in user and the acting agent, as the MCP server received them
+- The same answer for `alice` and for `bob`, each with their own identity
+
+## Next
+
+- [CLI track](cli-track.md) - the same flow from the terminal, with every hop's log
