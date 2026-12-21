@@ -168,7 +168,7 @@ Expected:
 
 ## 6. Deploy whoami
 
-[`assets/whoami/server.py`](assets/whoami/server.py) serves one answer two ways: the MCP tool `whoami` at `/mcp`, and `GET /whoami` as JSON. It reads the bearer token on the request and reports the user, the acting agent, the issuer, and the audience.
+[`assets/whoami/server.py`](assets/whoami/server.py) serves one answer two ways: the MCP tool `whoami` at `/mcp`, and `GET /whoami` as JSON. It reads the bearer token on the request and reports the user, the acting agent, the issuer, and the audience. It also has two tools that return fixed sample data, `payroll_summary` and `account_summary`, which [014](014-authorize-on-identity.md) and [042](042-customer-facing-agent.md) use.
 
 The server decodes the token without checking its signature. That is acceptable here only because the gateway in step 7 validates the token first. Do not expose this server directly.
 

@@ -34,6 +34,12 @@ All can be called from the UI, after step 7. Their setup steps use `kubectl`, an
 - [020 - Model On-Behalf-Of](../020-model-obo.md) - the agent's LLM calls carry the user
 - [030 - Egress Policy On-Behalf-Of](../030-egress-policy-obo.md) - an HTTP API the agent calls from its shell sees the user
 
+Three use cases, each a lab of its own:
+
+- [040 - An Autonomous Agent Acting on Its Own Behalf](../040-autonomous-agent.md) - a scheduled run, with no user. Needs the UI.
+- [041 - An Agent Working with a Colleague](../041-working-with-a-colleague.md) - one conversation, two people. Needs 014, the UI, and the CLI.
+- [042 - An Agent Talking to a Customer](../042-customer-facing-agent.md) - an external customer and their own account. Needs only the setup labs.
+
 ## What You Will Have at the End
 
 Before cleanup:

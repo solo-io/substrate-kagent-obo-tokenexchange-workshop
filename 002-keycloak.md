@@ -13,8 +13,9 @@ kagent never issues the first token. It only checks it.
 ## Lab Objectives
 
 - Run Keycloak in the cluster with a `kagent` realm
-- Create two users, `alice` and `bob`, in different groups, so that later labs can show two different identities
-- Create the three clients kagent needs: one for the controller, one for the UI, and one for the CLI
+- Create two employees, `alice` and `bob`, in different groups, so that later labs can show two different identities
+- Create two customers, `carol` and `dave`, for the customer-facing use case
+- Create the clients: one for the controller, one for the UI, one for the CLI, and one for customers
 - Get a token and read its claims
 
 ## Prerequisites
@@ -36,6 +37,8 @@ kagent never issues the first token. It only checks it.
 ```bash
 export ALICE_PASSWORD=$(openssl rand -hex 16)
 export BOB_PASSWORD=$(openssl rand -hex 16)
+export CAROL_PASSWORD=$(openssl rand -hex 16)
+export DAVE_PASSWORD=$(openssl rand -hex 16)
 export OIDC_CLIENT_SECRET=$(openssl rand -hex 16)
 export KEYCLOAK_ADMIN_PASSWORD=$(openssl rand -hex 16)
 ```
@@ -55,7 +58,8 @@ cat > kagent-realm.json.tmpl <<'EOF'
   "groups": [
     { "name": "kagent-users" },
     { "name": "finance" },
-    { "name": "engineering" }
+    { "name": "engineering" },
+    { "name": "customers" }
   ],
   "users": [
     {
@@ -81,6 +85,30 @@ cat > kagent-realm.json.tmpl <<'EOF'
         { "type": "password", "value": "${BOB_PASSWORD}", "temporary": false }
       ],
       "groups": ["/kagent-users", "/engineering"]
+    },
+    {
+      "username": "carol",
+      "enabled": true,
+      "email": "carol@example.com",
+      "emailVerified": true,
+      "firstName": "Carol",
+      "lastName": "Customer",
+      "credentials": [
+        { "type": "password", "value": "${CAROL_PASSWORD}", "temporary": false }
+      ],
+      "groups": ["/customers"]
+    },
+    {
+      "username": "dave",
+      "enabled": true,
+      "email": "dave@example.com",
+      "emailVerified": true,
+      "firstName": "Dave",
+      "lastName": "Customer",
+      "credentials": [
+        { "type": "password", "value": "${DAVE_PASSWORD}", "temporary": false }
+      ],
+      "groups": ["/customers"]
     }
   ],
   "clients": [
@@ -164,6 +192,37 @@ cat > kagent-realm.json.tmpl <<'EOF'
           }
         }
       ]
+    },
+    {
+      "clientId": "customer-portal",
+      "enabled": true,
+      "publicClient": true,
+      "standardFlowEnabled": false,
+      "directAccessGrantsEnabled": true,
+      "protocolMappers": [
+        {
+          "name": "groups",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-group-membership-mapper",
+          "config": {
+            "claim.name": "Groups",
+            "full.path": "false",
+            "id.token.claim": "true",
+            "access.token.claim": "true",
+            "userinfo.token.claim": "true"
+          }
+        },
+        {
+          "name": "kagent-api-audience",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-audience-mapper",
+          "config": {
+            "included.custom.audience": "kagent-enterprise-api",
+            "access.token.claim": "true",
+            "id.token.claim": "false"
+          }
+        }
+      ]
     }
   ]
 }
@@ -177,9 +236,10 @@ What the realm sets up:
 | `kagent-backend` | Confidential | The kagent controller | Authorization code |
 | `kagent-ui` | Public | The kagent UI, in the browser | Authorization code with PKCE. Password grant is also on, so this lab can get a token with `curl`. |
 | `kagent-cli` | Public | `kagent auth login` | Device authorization |
+| `customer-portal` | Public | Customers, in [042](042-customer-facing-agent.md) | Password grant, for that lab's terminal helper |
 
-- `kagent-ui` and `kagent-cli` tokens carry the audience `kagent-enterprise-api`. kagent accepts only tokens with that audience by default.
-- Both also carry a `Groups` claim, the claim name kagent reads groups from by default. `alice` is in `finance` and `bob` is in `engineering`.
+- `kagent-ui`, `kagent-cli`, and `customer-portal` tokens carry the audience `kagent-enterprise-api`. kagent accepts only tokens with that audience by default.
+- Both also carry a `Groups` claim, the claim name kagent reads groups from by default. `alice` is in `finance` and `bob` is in `engineering`. `carol` and `dave` are in `customers` only.
 - Access tokens last 30 minutes.
 
 > **Do not replace the clients' default scopes.** Keycloak puts `sub` in its built-in `basic` scope and `preferred_username` in `profile`. A client that lists its own `defaultClientScopes` without them gets tokens with no `sub`, and kagent API calls then fail with `Failed to read the Agent authorization scope`. The mappers above sit on the clients instead, which keeps the built-in scopes.
@@ -194,7 +254,7 @@ kubectl create namespace keycloak
 kubectl create secret generic keycloak-admin -n keycloak \
   --from-literal=password="${KEYCLOAK_ADMIN_PASSWORD:?run step 1}"
 
-envsubst '${ALICE_PASSWORD} ${BOB_PASSWORD} ${OIDC_CLIENT_SECRET}' < kagent-realm.json.tmpl \
+envsubst '${ALICE_PASSWORD} ${BOB_PASSWORD} ${CAROL_PASSWORD} ${DAVE_PASSWORD} ${OIDC_CLIENT_SECRET}' < kagent-realm.json.tmpl \
   | kubectl create secret generic keycloak-realm -n keycloak --from-file=kagent-realm.json=/dev/stdin
 ```
 
@@ -355,6 +415,7 @@ The two `sub` values differ. `sub` is how kagent, the token exchange service, an
 >     | base64 -d | jq -r --arg user "$1" '.users[] | select(.username == $user) | .credentials[0].value'
 > }
 > export ALICE_PASSWORD=$(realm_password alice) BOB_PASSWORD=$(realm_password bob)
+> export CAROL_PASSWORD=$(realm_password carol) DAVE_PASSWORD=$(realm_password dave)
 > ```
 
 ## What's in Place After This Lab
@@ -363,7 +424,8 @@ The two `sub` values differ. `sub` is how kagent, the token exchange service, an
 |---|---|---|
 | Keycloak `26.8.1` | `keycloak` namespace | Issuer `http://keycloak.keycloak.svc.cluster.local:8180/realms/kagent` |
 | Users `alice` and `bob` | realm `kagent` | Two identities, both in group `kagent-users`. `alice` is also in `finance`, and `bob` in `engineering`. |
-| Clients `kagent-backend`, `kagent-ui`, `kagent-cli` | realm `kagent` | Controller, UI, and CLI sign-in |
+| Users `carol` and `dave` | realm `kagent` | Two customers, in group `customers` |
+| Clients `kagent-backend`, `kagent-ui`, `kagent-cli`, `customer-portal` | realm `kagent` | Controller, UI, CLI, and customer sign-in |
 | `/etc/hosts` line and port-forward on `8180` | your laptop | The issuer URL works from the browser and the CLI |
 | `kc_token`, `jwt_claims` | this terminal | Token helpers |
 

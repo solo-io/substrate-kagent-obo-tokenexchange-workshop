@@ -7,7 +7,8 @@ The workshop is built around three ideas:
 1. **Four setup labs, once.** [001](001-kind-cluster.md) → [004](004-enterprise-agentgateway-sts.md) create the cluster, Keycloak, Substrate and kagent, and Enterprise agentgateway with its token exchange service.
 2. **One agent, two walkthroughs.** [010](010-mcp-server-obo.md) creates an agent with an OBO MCP server. [011](011-cli-walkthrough.md) calls it from the CLI, and [012](012-ui-walkthrough.md) calls it from the UI. Neither walkthrough needs the other.
 3. **The before and the after.** [013](013-before-and-after.md) calls one server with a shared key, with the user's own token, and with OBO, and compares what the server learns. [014](014-authorize-on-identity.md) then makes a decision with the identity: two users, one agent, different access.
-4. **Independent extension labs.** [020](020-model-obo.md) and [030](030-egress-policy-obo.md) each create their own agent and have their own `## Cleanup`. So do 013 and 014.
+4. **Three use cases.** [040](040-autonomous-agent.md) runs an agent on a schedule with its own identity. [041](041-working-with-a-colleague.md) brings a second person into a conversation. [042](042-customer-facing-agent.md) puts an agent in front of an external customer.
+5. **Independent extension labs.** [020](020-model-obo.md) and [030](030-egress-policy-obo.md) each create their own agent and have their own `## Cleanup`. So do 013 and 014.
 
 Every Helm value, manifest, and command is inline in the lab that uses it. [000](000-overview.md) says what the exchange is for and has no commands.
 
@@ -64,6 +65,7 @@ Start at [001](001-kind-cluster.md). It creates `work/`, where every lab runs.
 - [Concepts](#concepts)
 - [Setup (mandatory)](#setup-mandatory)
 - [On-Behalf-Of](#on-behalf-of)
+- [Use Cases](#use-cases)
 - [Cleanup](#cleanup)
 
 ---
@@ -97,9 +99,21 @@ Start at [001](001-kind-cluster.md). It creates `work/`, where every lab runs.
 
 ---
 
+## Use Cases
+
+> Three situations, three answers to "whose identity does the agent use?"
+
+| Use case | Who the work is for | Identity at the destination |
+|---|---|---|
+| [040 - An Autonomous Agent Acting on Its Own Behalf](040-autonomous-agent.md) | Nobody. A schedule starts it. | The agent, as the subject. No user. |
+| [041 - An Agent Working with a Colleague](041-working-with-a-colleague.md) | The person who owns the conversation | The owner. A colleague can read a shared conversation, not act in it. |
+| [042 - An Agent Talking to a Customer](042-customer-facing-agent.md) | An external customer | The customer, who reaches one agent and their own account only |
+
+---
+
 ## Cleanup
 
-- [099 - Cleanup](099-cleanup.md) - delete the cluster, or remove the workshop from it (010, 013, 014, 020, and 030 have their own cleanups too)
+- [099 - Cleanup](099-cleanup.md) - delete the cluster, or remove the workshop from it (010, 013, 014, 020, 030, 040, 041, and 042 have their own cleanups too)
 
 ---
 
@@ -112,11 +126,14 @@ Curated paths through subsets of the labs. See [`tracks/`](tracks/):
 
 ---
 
-## Use Cases
+## What You Can Show With It
 
 - Answer "why not a shared key, or the user's own token?" with a side-by-side result
 - Show an MCP server, a model gateway, or an API which person an agent is acting for
 - Allow or refuse a tool by the user's groups, at a gateway, with no change to the agent
+- Run an agent with no user at all, and have its destination trust the agent itself
+- Share a conversation with a colleague without sharing the authority behind it
+- Put an agent in front of customers, each confined to one agent and to their own data
 - Keep a user's token out of the agent
 - Attribute LLM tokens and cost to a user, not to a shared API key
 - Give a destination a token that is valid for it alone
@@ -155,10 +172,13 @@ substrate-kagent-obo-tokenexchange-workshop/
 ├── 014-authorize-on-identity.md        # tool access by the user's groups
 ├── 020-model-obo.md                    # EnterpriseModelConfig
 ├── 030-egress-policy-obo.md            # EnterpriseEgressPolicy
+├── 040-autonomous-agent.md             # use case: scheduled run, agent's own identity
+├── 041-working-with-a-colleague.md     # use case: shared conversation
+├── 042-customer-facing-agent.md        # use case: external customer, own account only
 ├── 099-cleanup.md                      # teardown
 ├── assets/
 │   ├── whoami/server.py                # MCP tools and HTTP endpoint that report the caller
-│   └── images/                         # UI screenshots for 012 and 014
+│   └── images/                         # UI screenshots for 012, 014, 040, and 041
 ├── tracks/
 │   ├── cli-track.md
 │   └── ui-track.md

@@ -9,7 +9,7 @@ There are two paths:
 
 Both end with [Clean Up Your Laptop](#clean-up-your-laptop).
 
-[010](010-mcp-server-obo.md), [013](013-before-and-after.md), [014](014-authorize-on-identity.md), [020](020-model-obo.md), and [030](030-egress-policy-obo.md) each have their own Cleanup section, which removes only that lab's objects and keeps the baseline.
+[010](010-mcp-server-obo.md), [013](013-before-and-after.md), [014](014-authorize-on-identity.md), [020](020-model-obo.md), [030](030-egress-policy-obo.md), [040](040-autonomous-agent.md), and [042](042-customer-facing-agent.md) each have their own Cleanup section, which removes only that lab's objects and keeps the baseline.
 
 ## Path A: Delete the Cluster
 
@@ -33,13 +33,14 @@ Expected: `kind-kagent-obo`.
 
 ### 1. Remove the Agents and OBO Objects
 
-Delete these while the kagent controller still runs:
+Delete these while the kagent controller still runs. The RBAC policies go first, so that your own user keeps access for the rest. Schedules from [040](040-autonomous-agent.md) live in kagent's database and go with it in step 4:
 
 ```bash
-kubectl delete agent obo-mcp obo-model obo-egress obo-authz cmp-shared-key cmp-user-token cmp-obo -n kagent --ignore-not-found
-kubectl delete agenttemplate obo-mcp obo-model obo-egress obo-authz cmp-shared-key cmp-user-token cmp-obo -n kagent --ignore-not-found
-kubectl delete enterpriseremotemcpserver whoami-obo whoami-authz cmp-obo -n kagent --ignore-not-found
-kubectl delete remotemcpserver cmp-shared-key cmp-user-token -n kagent --ignore-not-found
+kubectl delete enterprisekagentrbacpolicy customers employees -n kagent --ignore-not-found
+kubectl delete agent obo-mcp obo-model obo-egress obo-authz cmp-shared-key cmp-user-token cmp-obo nightly-check customer-support -n kagent --ignore-not-found
+kubectl delete agenttemplate obo-mcp obo-model obo-egress obo-authz cmp-shared-key cmp-user-token cmp-obo nightly-check customer-support -n kagent --ignore-not-found
+kubectl delete enterpriseremotemcpserver whoami-obo whoami-authz cmp-obo customer-accounts -n kagent --ignore-not-found
+kubectl delete remotemcpserver cmp-shared-key cmp-user-token whoami-as-agent -n kagent --ignore-not-found
 kubectl delete enterprisemodelconfig openai-obo -n kagent --ignore-not-found
 kubectl delete enterpriseegresspolicy whoami-api-obo -n kagent --ignore-not-found
 ```
@@ -49,10 +50,10 @@ kubectl delete enterpriseegresspolicy whoami-api-obo -n kagent --ignore-not-foun
 Delete the gateway objects while the agentgateway controller still runs, then the namespace:
 
 ```bash
-kubectl delete enterpriseagentgatewaypolicy require-obo-token tools-by-group -n obo-demo --ignore-not-found
-kubectl delete httproute whoami openai whoami-authz compare -n obo-demo --ignore-not-found
-kubectl delete agentgatewaybackend openai whoami-mcp -n obo-demo --ignore-not-found
-kubectl delete gateway obo-gateway compare-gateway -n obo-demo --ignore-not-found
+kubectl delete enterpriseagentgatewaypolicy require-obo-token tools-by-group require-agent-token customers-own-account -n obo-demo --ignore-not-found
+kubectl delete httproute whoami openai whoami-authz compare agent-whoami customer-accounts -n obo-demo --ignore-not-found
+kubectl delete agentgatewaybackend openai whoami-mcp accounts-mcp -n obo-demo --ignore-not-found
+kubectl delete gateway obo-gateway compare-gateway agent-gateway -n obo-demo --ignore-not-found
 kubectl delete namespace obo-demo --ignore-not-found
 ```
 
@@ -120,11 +121,11 @@ Remove the working directory and the shell state. Run this from `work/`:
 ```bash
 cd "${WORKSHOP_DIR:?run from the lab terminal}" && rm -rf work
 
-unset ALICE_PASSWORD BOB_PASSWORD OIDC_CLIENT_SECRET KEYCLOAK_ADMIN_PASSWORD
+unset ALICE_PASSWORD BOB_PASSWORD CAROL_PASSWORD DAVE_PASSWORD OIDC_CLIENT_SECRET KEYCLOAK_ADMIN_PASSWORD
 unset KAGENT_LICENSE_KEY AGENTGATEWAY_LICENSE_KEY OPENAI_API_KEY
 unset KAGENT_VERSION AGENTGATEWAY_VERSION AGENTGATEWAY_IMAGE GATEWAY_API_VERSION KIND_NODE_IMAGE
-unset MODEL SESSION ALICE_SUB WORKSHOP_DIR
-unset -f kc_token jwt_claims realm_password
+unset MODEL SESSION ALICE_SUB ALICE_SESSION CHAT_TOKEN CHAT_CONTEXT CHAT_AGENT WORKSHOP_DIR
+unset -f kc_token jwt_claims realm_password customer_token chat
 ```
 
 `work/` held the `kagent` CLI, the values files, and the realm template. None of them contained a secret: the keys and passwords were only ever in shell variables and in the cluster.

@@ -84,6 +84,16 @@ All three are `kagent-enterprise.solo.io/v1alpha1` kinds. Each wraps an open sou
 
 An Agent refers to them with `group: kagent-enterprise.solo.io` and the enterprise `kind`.
 
+## Three Use Cases
+
+OBO fits work that a person asks for. Not every agent has a person behind it, and not every person is an employee. Three labs cover the cases:
+
+| Use case | Identity the destination sees | Lab |
+|---|---|---|
+| An autonomous agent, started by a schedule | The agent itself. No user, and no exchange. | [040](040-autonomous-agent.md) |
+| An agent working with a colleague | The owner of the conversation. A second person can read it, not act in it. | [041](041-working-with-a-colleague.md) |
+| An agent talking to a customer | The customer, limited to one agent and to their own data | [042](042-customer-facing-agent.md) |
+
 ## What to Keep in Mind
 
 - **The user token's lifetime bounds the exchange.** Access tokens last 30 minutes in this workshop's realm. After that, sign in again and send another message.
